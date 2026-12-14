@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="luxury_item_view_search" model="ir.ui.view">
+        <field name="name">luxury.item.search</field>
+        <field name="model">luxury.item</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="商品名称、档案编号或序列号"
+                       filter_domain="['|', '|', ('name', 'ilike', self), ('archive_no', 'ilike', self), ('serial_number', 'ilike', self)]"/>
+                <field name="inspector_id"/>
+                <field name="condition"/>
+                <field name="inspection_note"/>
+                <filter name="state_pending" string="待鉴定" domain="[('state', '=', 'pending')]"/>
+                <filter name="state_inspecting" string="鉴定中" domain="[('state', '=', 'inspecting')]"/>
+                <filter name="state_approved" string="鉴定通过" domain="[('state', '=', 'approved')]"/>
+                <filter name="state_rejected" string="鉴定驳回" domain="[('state', '=', 'rejected')]"/>
+                <separator/>
+                <filter name="category_watch" string="腕表" domain="[('category', '=', 'watch')]"/>
+                <filter name="category_bag" string="箱包" domain="[('category', '=', 'bag')]"/>
+                <filter name="category_jewelry" string="珠宝" domain="[('category', '=', 'jewelry')]"/>
+                <filter name="category_other" string="其他" domain="[('category', '=', 'other')]"/>
+                <separator/>
+                <filter name="mine" string="由我鉴定" domain="[('inspector_id', '=', uid)]"
+                        groups="luxury_management.group_inspector"/>
+                <separator/>
+                <filter name="unassigned" string="未编号档案" domain="[('archive_no', '=', False)]"/>
+                <separator/>
+                <filter name="created" string="建档时间" date="create_date"/>
+                <separator/>
+                <filter name="completed" string="鉴定完成时间" date="inspected_at"/>
+                <group>
+                    <filter name="by_state" string="鉴定状态" context="{'group_by': 'state'}"/>
+                    <filter name="by_category" string="商品类别" context="{'group_by': 'category'}"/>
+                    <filter name="by_condition" string="商品状况" context="{'group_by': 'condition'}"/>
+                    <filter name="by_inspector" string="鉴定人" context="{'group_by': 'inspector_id'}"/>
+                    <filter name="by_created" string="建档时间" context="{'group_by': 'create_date:month'}"/>
+                    <filter name="by_completed" string="鉴定完成时间" context="{'group_by': 'inspected_at:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="luxury_item_view_graph" model="ir.ui.view">
+        <field name="name">luxury.item.graph</field>
+        <field name="model">luxury.item</field>
+        <field name="arch" type="xml">
+            <graph string="商品数量" type="bar" stacked="1">
+                <field name="category"/>
+                <field name="state"/>
+            </graph>
+        </field>
+    </record>
+    <record id="luxury_item_view_pivot" model="ir.ui.view">
+        <field name="name">luxury.item.pivot</field>
+        <field name="model">luxury.item</field>
+        <field name="arch" type="xml">
+            <pivot string="商品鉴定统计">
+                <field name="category" type="row"/>
+                <field name="state" type="col"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="luxury_dashboard_action" model="ir.actions.client">
+        <field name="name">鉴定看板</field>
+        <field name="tag">luxury_management.dashboard</field>
+    </record>
+</odoo>

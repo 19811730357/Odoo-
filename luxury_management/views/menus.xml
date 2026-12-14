@@ -1,0 +1,20 @@
+<odoo>
+
+    <menuitem id="luxury_menu_root"
+              name="奢侈品鉴定"
+              sequence="20"/>
+
+    <menuitem id="luxury_item_menu"
+              name="商品档案"
+              parent="luxury_menu_root"
+              sequence="10"
+              action="luxury_item_action"/>
+
+    <menuitem id="luxury_dashboard_menu"
+              name="鉴定看板"
+              parent="luxury_menu_root"
+              groups="luxury_management.group_viewer"
+              sequence="20"
+              action="luxury_dashboard_action"/>
+
+</odoo>

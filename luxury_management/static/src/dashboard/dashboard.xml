@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="luxury_management.InspectionDashboard">
+        <div class="o_action lm_dashboard">
+            <div class="o_content">
+                <main class="lm_content">
+                    <header class="lm_top">
+                        <div>
+                            <h1>鉴定看板</h1>
+                            <span t-if="this.state.data" class="lm_caption">
+                                按商品当前状态统计 · <t t-esc="this.state.data.updated"/> 更新
+                            </span>
+                        </div>
+                        <button class="lm_refresh" t-on-click="this.refresh" t-att-disabled="this.state.loading">
+                            <i class="oi oi-fw me-2" data-icon="refresh" aria-hidden="true"/>
+                            <t t-esc="this.state.loading ? '刷新中' : '刷新'"/>
+                        </button>
+                    </header>
+                    <div t-if="this.state.error" class="alert alert-warning" role="alert">
+                        暂时无法读取鉴定数据，请检查访问权限或稍后刷新。
+                    </div>
+                    <t t-if="this.state.data">
+                        <t t-set="data" t-value="this.state.data"/>
+                        <section class="lm_cards" aria-label="按鉴定状态查看商品">
+                            <button t-foreach="data.cards" t-as="card" t-key="card.key"
+                                    t-attf-class="lm_card lm_{{card.key}}"
+                                    t-on-click="() => this.openItems(card.key === 'all' ? null : 'state_' + card.key)">
+                                <span class="lm_label"><i class="lm_dot"/><t t-esc="card.label"/></span>
+                                <span class="lm_value"><strong t-esc="card.count"/>件</span>
+                                <i class="oi lm_chevron" data-icon="arrow_right" aria-hidden="true"/>
+                            </button>
+                        </section>
+                        <div class="lm_charts">
+                            <section class="lm_panel">
+                                <h2>鉴定通过率</h2>
+                                <div class="lm_pass">
+                                    <div class="lm_ring" t-att-style="'--pass:' + (data.rate || 0) + '%'"
+                                         t-att-class="{'lm_empty_ring': !data.finished}">
+                                        <strong t-esc="this.percent(data.rate)"/>
+                                        <span>通过率</span>
+                                    </div>
+                                    <div class="lm_summary">
+                                        <div>已出结论 <b><t t-esc="data.finished"/> 件</b></div>
+                                        <div class="lm_approved"><span class="lm_label"><i class="lm_dot"/>通过</span><b t-esc="data.approved"/></div>
+                                        <div class="lm_rejected"><span class="lm_label"><i class="lm_dot"/>驳回</span><b t-esc="data.rejected"/></div>
+                                    </div>
+                                </div>
+                                <div class="lm_caption">仅统计当前已通过或已驳回的商品，复鉴不重复计数。</div>
+                            </section>
+                            <section class="lm_panel">
+                                <div class="lm_block_header">
+                                    <h2>商品类别分布</h2>
+                                    <button class="lm_link" t-on-click="() => this.openItems(null, 'pivot')">查看透视表 <i class="oi" data-icon="arrow_right" aria-hidden="true"/></button>
+                                </div>
+                                <div class="lm_bars">
+                                    <button t-foreach="data.categories" t-as="cat" t-key="cat.key"
+                                            t-att-data-category="cat.key"
+                                            t-on-click="() => this.openItems('category_' + cat.key)">
+                                        <span t-esc="cat.label"/>
+                                        <span class="lm_track"><span t-att-style="'width:' + cat.percent + '%'"/></span>
+                                        <b><t t-esc="cat.count"/> 件</b>
+                                        <span class="lm_caption" t-esc="this.percent(cat.percent)"/>
+                                    </button>
+                                </div>
+                            </section>
+                        </div>
+                        <section class="lm_panel lm_history">
+                            <div class="lm_block_header">
+                                <h2>最近鉴定记录</h2>
+                                <span class="lm_caption">最近 5 次提交 · 含复鉴</span>
+                            </div>
+                            <div t-if="!data.recent.length" class="lm_empty">暂无鉴定记录</div>
+                            <table t-else="" class="lm_table">
+                                <thead>
+                                    <tr><th>商品名称</th><th>鉴定人</th><th>本次结论</th><th>完成时间</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="data.recent" t-as="row" t-key="row.id">
+                                        <td><button class="lm_link" t-on-click="() => this.openItem(row.itemId)" t-esc="row.name"/></td>
+                                        <td t-esc="row.inspector"/>
+                                        <td><span t-attf-class="lm_badge lm_{{row.result}}" t-esc="row.label"/></td>
+                                        <td t-esc="row.time"/>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </section>
+                    </t>
+                </main>
+            </div>
+        </div>
+    </t>
+</templates>
+

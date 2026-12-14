@@ -1,0 +1,5 @@
+id,name,model_id,group_id/id,operation,domain
+access_luxury_item_user,luxury.item view,luxury.item,group_viewer,r,
+access_luxury_item_clerk,luxury.item intake,luxury.item,group_clerk,cu,
+access_luxury_item_inspector,luxury.item inspect,luxury.item,group_inspector,u,
+access_luxury_history_viewer,luxury.inspection.history read,luxury.inspection.history,group_viewer,r,

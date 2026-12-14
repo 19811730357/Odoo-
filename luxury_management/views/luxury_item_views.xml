@@ -1,0 +1,232 @@
+<odoo>
+
+    <record id="luxury_item_view_list" model="ir.ui.view">
+
+        <field name="name">luxury.item.list</field>
+
+        <field name="model">luxury.item</field>
+
+        <field name="arch" type="xml">
+            <list>
+                <field name="archive_no"/> 
+                <field name="name"/>
+                <field name="serial_number"/>
+                <field name="category"/>
+                <field name="condition"/>
+
+                <field name="state"
+                       widget="badge"
+                       decoration-success="state == 'approved'"
+                       decoration-danger="state == 'rejected'"
+                       decoration-warning="state == 'pending'"
+                       decoration-info="state == 'inspecting'"/>
+                <field name="inspector_id" optional="show"/>
+                <field name="inspected_at" optional="show"/>
+            </list>
+        </field>
+
+    </record>
+    <record id="luxury_item_view_form" model="ir.ui.view">
+
+    <field name="name">luxury.item.form</field>
+
+    <field name="model">luxury.item</field>
+
+    <field name="arch" type="xml">
+
+        <form>
+
+            <header>
+
+                    <button name="action_start"
+                            type="object"
+                            string="开始鉴定"
+                            class="btn-primary"
+                            groups="luxury_management.group_inspector"
+                            invisible="state != 'pending' or not id"/>
+                            <!-- 当商品不是待鉴定状态，或者商品还没有保存到数据库时，隐藏按钮 -->
+
+                    <button name="action_approve"
+                            type="object"
+                            string="鉴定通过"
+                            class="btn-primary"
+                            groups="luxury_management.group_inspector"
+                            invisible="state != 'inspecting'"
+                            confirm="确定通过鉴定吗？"/>
+
+                    <button name="action_reject"
+                            type="object"
+                            string="鉴定驳回"
+                            groups="luxury_management.group_inspector"
+                            invisible="state != 'inspecting'"/>
+
+                    <button name="action_start"
+                            type="object"
+                            string="重新鉴定"
+                            class="btn-primary"
+                            groups="luxury_management.group_inspector"
+                            invisible="state != 'rejected'"/>
+
+                    <field name="state"
+                        widget="statusbar"
+                        readonly="1"/>
+
+            </header>
+
+            <sheet>
+
+                <group>
+
+                    <group string="商品信息">
+
+                        <label for="archive_no"/>
+
+                        <div>
+
+                            <field name="archive_no"
+                                invisible="not archive_no"/>
+
+                            <span class="text-muted"
+                                invisible="id">
+                                保存后自动生成
+                            </span>
+
+                            <span class="text-muted"
+                                invisible="not id or archive_no">
+                                旧档案（未编号）
+                            </span>
+
+                        </div>
+
+                        <field name="name"/>
+
+                        <field name="serial_number"/>
+
+                    </group>
+
+                    <group string="商品属性">
+                        <field name="category"/>
+                        <field name="condition"/>
+                    </group>
+
+                </group>
+
+                <group string="商品描述">
+                    <field name="description" nolabel="1"/>
+                </group>
+
+                <group string="鉴定信息"
+                        invisible="state == 'pending'">
+
+                    <field name="inspector_id"
+                        options="{'no_open': True}"/>
+
+                    <field name="inspected_at"/>
+
+                    <field name="inspection_note"
+                        groups="luxury_management.group_inspector"
+                        readonly="state != 'inspecting'"
+                        placeholder="请输入鉴定意见..."/>
+
+                    <field name="inspection_note"
+                        groups="!luxury_management.group_inspector"
+                        readonly="1"/>
+
+                </group>
+
+                <notebook>
+
+                    <page string="鉴定历史" name="history">
+
+                        <field name="history_ids"
+                            readonly="1"
+                            nolabel="1">
+
+                            <list create="0"
+                                edit="0"
+                                delete="0">
+
+                                <field name="inspected_at"/>
+
+                                <field name="inspector_id"
+                                    options="{'no_open': True}"/>
+
+                                <field name="result"
+                                    widget="badge"
+                                    decoration-success="result == 'approved'"
+                                    decoration-danger="result == 'rejected'"/>
+
+                                <field name="note"/>
+
+                            </list>
+
+                        </field>
+
+                    </page>
+
+                    <page string="图片与凭证" name="media">
+
+    <field name="can_edit_media" invisible="1"/>
+
+    <group>
+
+        <group string="商品主图">
+
+            <field name="item_photo"
+                   widget="image"
+                   nolabel="1"
+                   readonly="not can_edit_media"
+                   options="{'size': [0, 180], 'zoom': True}"/>
+
+        </group>
+
+        <group string="序列号照片"
+               groups="luxury_management.group_clerk,luxury_management.group_inspector">
+
+            <field name="serial_photo"
+                   widget="image"
+                   nolabel="1"
+                   readonly="not can_edit_media"
+                   options="{'size': [0, 180], 'zoom': True}"/>
+
+        </group>
+
+    </group>
+
+    <group string="购买凭证"
+           groups="luxury_management.group_clerk,luxury_management.group_inspector">
+
+        <field name="purchase_proof"
+               widget="binary"
+               string="PDF（最多 5 MiB）"
+               readonly="not can_edit_media"
+               options="{'accepted_file_extensions': '.pdf'}"/>
+
+    </group>
+
+</page>
+
+                </notebook>
+
+            </sheet>
+
+        </form>
+
+    </field>
+
+</record>
+
+<record id="luxury_item_action"
+        model="ir.actions.act_window">
+
+    <field name="name">商品档案</field>
+
+    <field name="res_model">luxury.item</field>
+
+    <field name="view_mode">list,form,graph,pivot</field>
+    <field name="search_view_id" ref="luxury_item_view_search"/>
+
+</record>
+
+
+</odoo>
